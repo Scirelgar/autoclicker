@@ -160,7 +160,10 @@ impl eframe::App for DesktopApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let action = egui::Frame::central_panel(ui.style())
             .inner_margin(18)
-            .show(ui, |ui| self.form.borrow_mut().show(ui))
+            .show(ui, |ui| {
+                ui.set_min_size(ui.available_size());
+                self.form.borrow_mut().show(ui)
+            })
             .inner;
         match action {
             Some(FormAction::Arm) => self.arm(ui.ctx()),

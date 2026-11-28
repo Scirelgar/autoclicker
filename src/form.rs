@@ -144,20 +144,25 @@ impl Form {
 
         ui.add_space(10.0);
         let action = ui
-            .with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let (label, action) = if editable {
-                    ("Arm", FormAction::Arm)
-                } else {
-                    ("Disarm", FormAction::Disarm)
-                };
-                let enabled = self.recorder.active().is_none() && self.phase != Phase::Disarming;
-                ui.add_enabled(
-                    enabled,
-                    egui::Button::new(label).min_size(egui::vec2(80.0, 0.0)),
-                )
-                .clicked()
-                .then_some(action)
-            })
+            .allocate_ui_with_layout(
+                egui::vec2(ui.available_width(), ui.spacing().interact_size.y),
+                egui::Layout::right_to_left(egui::Align::Center),
+                |ui| {
+                    let (label, action) = if editable {
+                        ("Arm", FormAction::Arm)
+                    } else {
+                        ("Disarm", FormAction::Disarm)
+                    };
+                    let enabled =
+                        self.recorder.active().is_none() && self.phase != Phase::Disarming;
+                    ui.add_enabled(
+                        enabled,
+                        egui::Button::new(label).min_size(egui::vec2(80.0, 0.0)),
+                    )
+                    .clicked()
+                    .then_some(action)
+                },
+            )
             .inner;
         ui.add_space(8.0);
         ui.label(&self.status);
