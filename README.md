@@ -1,17 +1,12 @@
 # Autoclicker
 
-A small Windows desktop app that repeats left clicks at the mouse pointer using
-two configurable global shortcuts. It uses Tkinter and the Windows input APIs.
+Minimalistic Windows autoclicker built with Rust and egui. Give your mouse some rest.
 
 ## Run
 
-With [uv](https://docs.astral.sh/uv/) installed, run from the project directory.
-
-```powershell
-uv run python src/main.py
-```
-
-The project uses Python 3.14 or newer with Tkinter.
+Extract `autoclicker-<version>-windows-x64.zip` from the project's GitHub
+releases and open `autoclicker.exe`. The app targets Windows 10 and 11 x64 with
+DirectX 12 or Vulkan graphics.
 
 1. Click **Record** beside each shortcut and press the desired combination, for
    example `Ctrl+Alt+F8` for activation and `Ctrl+Alt+F9` for failsafe. Use one
@@ -33,8 +28,31 @@ filled in and the app starts disarmed.
 
 ## Development
 
+Use [rustup](https://rustup.rs/) and the Visual Studio C++ build tools with the
+Windows SDK. Run from the project directory.
+
+```powershell
+cargo run --locked
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked --all-targets
+```
+
+Build the portable ZIP and checksum in `target/dist` by passing the current
+Cargo version to the packaging script.
+
+```powershell
+./.github/scripts/package-windows.ps1 -Tag v0.3.0
+```
+
+### Python prototype
+
+The parity reference uses Python 3.14 or newer with Tkinter and
+[uv](https://docs.astral.sh/uv/).
+
 ```powershell
 uv sync --locked --group dev
+uv run python src/main.py
 uv run --locked pytest tests/
 uv run --locked ruff check .
 uv run --locked ruff format --check .

@@ -1,6 +1,7 @@
 name: Unit tests
 
 on:
+  workflow_call:
   push:
     # Trigger on all pushes to main and dev branches regardless of the files changed (failsafe)
     branches:

@@ -1,0 +1,5 @@
+{
+  "activation": "Ctrl+Alt+F8",
+  "failsafe": "Shift+Esc",
+  "interval_ms": 250
+}

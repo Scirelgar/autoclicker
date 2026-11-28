@@ -1,29 +1,68 @@
-# This workflow will create a Draft Release when a version tag is pushed on main branch
-
-# This workflow uses actions that are not certified by GitHub.
-# They are provided by a third-party and are governed by
-# separate terms of service, privacy policy, and support
-# documentation.
-
-name: Draft Release on Tag Push
+name: Draft release on tag push
 
 on:
-    push:
-        tags:
-            - "v*.*.*"
+  push:
+    tags: ["v*.*.*"]
 
 permissions:
-    contents: read
+  contents: read
+
+concurrency:
+  group: draft-release-${{ github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
-    create-draft-release:
-        name: Create Draft Release
-        runs-on: ubuntu-latest
-        permissions:
-            contents: write
+  rust-checks:
+    uses: ./.github/workflows/rust-ci.yml
 
-        steps:
-            - name: Create Draft Release
-              uses: softprops/action-gh-release@v1
-              with:
-                  draft: true
+  python-checks:
+    uses: ./.github/workflows/unit-tests.yml
+
+  package:
+    needs: [rust-checks, python-checks]
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build the portable Windows ZIP
+        run: ./.github/scripts/package-windows.ps1 -Tag $env:GITHUB_REF_NAME
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-x64
+          path: |
+            target/dist/*.zip
+            target/dist/*.zip.sha256
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
+  create-draft-release:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-x64
+
+      - name: Attach the verified package to a draft
+        shell: bash
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          zip="autoclicker-$tag-windows-x64.zip"
+          sha256sum --check "$zip.sha256"
+          if draft=$(gh release view "$tag" --json isDraft --jq .isDraft); then
+            if [[ "$draft" == true ]]; then
+              # Upload the matching pair together so a retry repairs partial uploads.
+              gh release upload "$tag" "$zip" "$zip.sha256" --clobber
+            fi
+          else
+            gh release create "$tag" "$zip" "$zip.sha256" --draft --verify-tag --generate-notes
+          fi
