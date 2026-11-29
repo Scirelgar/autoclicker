@@ -1,17 +1,12 @@
 # Autoclicker
 
-A small Windows desktop app that repeats left clicks at the mouse pointer using
-two configurable global shortcuts. It uses Tkinter and the Windows input APIs.
+Minimalistic Windows autoclicker built with Rust and egui. Give your mouse some rest.
 
 ## Run
 
-With [uv](https://docs.astral.sh/uv/) installed, run from the project directory.
-
-```powershell
-uv run python src/main.py
-```
-
-The project uses Python 3.14 or newer with Tkinter.
+Extract `autoclicker-<version>-windows-x64.zip` from the project's GitHub
+releases and open `autoclicker.exe`. The app targets Windows 10 and 11 x64 with
+DirectX 12 or Vulkan graphics.
 
 1. Click **Record** beside each shortcut and press the desired combination, for
    example `Ctrl+Alt+F8` for activation and `Ctrl+Alt+F9` for failsafe. Use one
@@ -33,9 +28,70 @@ filled in and the app starts disarmed.
 
 ## Development
 
+Use [rustup](https://rustup.rs/) and the Visual Studio C++ build tools with the
+Windows SDK. Run from the project directory.
+
 ```powershell
-uv sync --locked --group dev
-uv run --locked pytest tests/
-uv run --locked ruff check .
-uv run --locked ruff format --check .
+cargo run --locked
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked --all-targets
 ```
+
+Build the portable ZIP and checksum in `target/dist` by passing the current
+Cargo version to the packaging script.
+
+```powershell
+$metadata = cargo metadata --locked --no-deps --format-version 1 | ConvertFrom-Json
+./.github/scripts/package-windows.ps1 -Tag "v$($metadata.packages[0].version)"
+```
+
+### Python prototype
+
+See the [legacy Python prototype](legacy/README.md) for setup, testing, and
+build commands for the parity reference.
+
+## Releasing
+
+Install `cargo-release` once on the machine you use for releases.
+
+```powershell
+cargo install cargo-release --locked
+```
+
+Merge the changes you want to ship into `main` on GitHub. From the repository
+root, update your local `main` and check that it matches `origin/main` with a
+clean working tree.
+
+```powershell
+git switch main
+git pull --ff-only --tags origin main
+git status --short --branch
+```
+
+Preview the release. The default releases the version in `Cargo.toml` and
+removes a prerelease suffix if present. For example, `0.3.0-rc1` becomes
+`0.3.0`. To bump a stable version, add `patch`, `minor`, or `major` after
+`cargo release`.
+
+```powershell
+cargo release --allow-branch main --no-publish
+```
+
+Check the version and tag in the preview, then rerun the same command with
+`--execute`.
+
+```powershell
+cargo release --allow-branch main --no-publish --execute
+```
+
+When the version changes, `cargo-release` updates `Cargo.toml` and `Cargo.lock`
+and commits the bump. It creates the matching `vX.Y.Z` tag and pushes `main`
+and the tag to `origin`. The `--no-publish` flag and `publish = false` in
+`Cargo.toml` keep releases GitHub-only.
+
+The tag push starts the [draft release workflow](.github/workflows/draft-release.yaml).
+It runs the Rust and Python checks, builds the portable Windows ZIP, and
+attaches it and its SHA-256 checksum to a GitHub draft release. After the
+workflow passes, review the draft's notes and both assets. Mark a release
+candidate as a prerelease, then publish the draft from GitHub Releases when ready.
