@@ -6,21 +6,22 @@ Rewrite the Windows autoclicker in Rust using the Python prototype and its tests
 
 ## Project Structure and Module Organization
 
-- `src/main.py` is the Tkinter entry point and handles shortcut recording.
-- `src/clicker.py` manages click sessions. `src/windows_input.py` wraps Win32 shortcuts, timers, mouse input, and foreground-window monitoring.
-- `src/settings.py` validates and saves settings. `tests/` contains the pytest suite.
+- `src/` contains the Rust application. `src/windows_input.rs` wraps Win32 input and foreground-window monitoring.
+- `legacy/src/main.py` is the Tkinter entry point and handles shortcut recording.
+- `legacy/src/clicker.py` manages click sessions. `legacy/src/windows_input.py` wraps Win32 shortcuts, timers, mouse input, and foreground-window monitoring.
+- `legacy/src/settings.py` validates and saves settings. `legacy/tests/` contains the pytest suite. The Rust settings tests use `tests/fixtures/python_settings.json`.
 
 ## Build, Test, and Development Commands
 
-Run these commands from the repository root on Windows with Python 3.14 or newer, Tkinter, and uv.
+Run `cargo build`, `cargo run`, and `cargo test` from the repository root.
+
+Run the Python commands from `legacy/` on Windows with Python 3.14 or newer, Tkinter, and uv.
 
 - `uv sync --locked --group dev` installs locked development dependencies.
 - `uv run python src/main.py` launches the prototype.
 - `uv build` builds the Python source distribution and wheel.
 - `uv run --locked pytest tests/` runs the unit tests.
 - `uv run --locked ruff check .` and `uv run --locked ruff format --check .` check lint and formatting.
-
-Once the Rust crate exists, use `cargo build`, `cargo run`, and `cargo test`.
 
 ## Coding Style and Naming Conventions
 

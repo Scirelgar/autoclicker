@@ -29,3 +29,18 @@
   restarting and visually checking the rebuilt app remain outstanding.
 - Lesson: a frame paints its content bounds; filling the window must be explicit
   rather than relying on a child layout to consume the remaining space.
+
+## 2026-11-29 — Move the Python prototype to `legacy/`
+
+- Mapped the prototype's source, tests, packaging, and development files before
+  moving them. The Rust settings tests still use their fixture under
+  `tests/fixtures/`.
+- Kept the Windows pytest workflow in `.github/workflows/` and set its working
+  directory to `legacy/`. The Python package gets its version from the parent
+  repository's Git tags.
+- Verified the locked Python install, all 50 pytest tests, Ruff lint and
+  formatting, and the relocated pre-commit configuration. Built and inspected
+  the source distribution and wheel. Rust formatting, Clippy with warnings
+  denied, and all 28 Rust tests passed from the root.
+- Running the package build from the new directory checked both version lookup
+  in the repository and wheel creation from the standalone source distribution.

@@ -48,16 +48,8 @@ $metadata = cargo metadata --locked --no-deps --format-version 1 | ConvertFrom-J
 
 ### Python prototype
 
-The parity reference uses Python 3.14 or newer with Tkinter and
-[uv](https://docs.astral.sh/uv/).
-
-```powershell
-uv sync --locked --group dev
-uv run python src/main.py
-uv run --locked pytest tests/
-uv run --locked ruff check .
-uv run --locked ruff format --check .
-```
+See the [legacy Python prototype](legacy/README.md) for setup, testing, and
+build commands for the parity reference.
 
 ## Releasing
 
