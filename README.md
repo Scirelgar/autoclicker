@@ -42,7 +42,8 @@ Build the portable ZIP and checksum in `target/dist` by passing the current
 Cargo version to the packaging script.
 
 ```powershell
-./.github/scripts/package-windows.ps1 -Tag v0.3.0
+$metadata = cargo metadata --locked --no-deps --format-version 1 | ConvertFrom-Json
+./.github/scripts/package-windows.ps1 -Tag "v$($metadata.packages[0].version)"
 ```
 
 ### Python prototype
@@ -57,3 +58,48 @@ uv run --locked pytest tests/
 uv run --locked ruff check .
 uv run --locked ruff format --check .
 ```
+
+## Releasing
+
+Install `cargo-release` once on the machine you use for releases.
+
+```powershell
+cargo install cargo-release --locked
+```
+
+Merge the changes you want to ship into `main` on GitHub. From the repository
+root, update your local `main` and check that it matches `origin/main` with a
+clean working tree.
+
+```powershell
+git switch main
+git pull --ff-only --tags origin main
+git status --short --branch
+```
+
+Preview the release. The default releases the version in `Cargo.toml` and
+removes a prerelease suffix if present. For example, `0.3.0-rc1` becomes
+`0.3.0`. To bump a stable version, add `patch`, `minor`, or `major` after
+`cargo release`.
+
+```powershell
+cargo release --allow-branch main --no-publish
+```
+
+Check the version and tag in the preview, then rerun the same command with
+`--execute`.
+
+```powershell
+cargo release --allow-branch main --no-publish --execute
+```
+
+When the version changes, `cargo-release` updates `Cargo.toml` and `Cargo.lock`
+and commits the bump. It creates the matching `vX.Y.Z` tag and pushes `main`
+and the tag to `origin`. The `--no-publish` flag and `publish = false` in
+`Cargo.toml` keep releases GitHub-only.
+
+The tag push starts the [draft release workflow](.github/workflows/draft-release.yaml).
+It runs the Rust and Python checks, builds the portable Windows ZIP, and
+attaches it and its SHA-256 checksum to a GitHub draft release. After the
+workflow passes, review the draft's notes and both assets. Mark a release
+candidate as a prerelease, then publish the draft from GitHub Releases when ready.

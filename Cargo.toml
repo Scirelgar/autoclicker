@@ -1,6 +1,6 @@
 [package]
 name = "autoclicker"
-version = "0.3.0"
+version = "0.3.0-rc1"
 edition = "2024"
 rust-version = "1.95"
 publish = false
@@ -10,9 +10,19 @@ serde_json = "1"
 tempfile = "3"
 
 [target.'cfg(windows)'.dependencies]
-eframe = { version = "0.37.0", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "wgpu_no_default_features"] }
+eframe = { version = "0.37.0", default-features = false, features = [
+    "accesskit",
+    "clipboard",
+    "default_fonts",
+    "wgpu_no_default_features",
+] }
 raw-window-handle = "0.6"
-wgpu = { version = "30.0.1", default-features = false, features = ["dx12", "vulkan", "std", "wgsl"] }
+wgpu = { version = "30.0.1", default-features = false, features = [
+    "dx12",
+    "vulkan",
+    "std",
+    "wgsl",
+] }
 winit = { version = "0.30.13", default-features = false }
 windows-sys = { version = "0.61.2", features = [
     "Win32_Foundation",
